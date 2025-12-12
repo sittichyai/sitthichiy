@@ -1,0 +1,83 @@
+# ฟังก์ชันสำหรับวาดกระดานเกม
+def draw_board(board):
+    print("\n--- กระดาน OX ---")
+    print(f" {board[1]} | {board[2]} | {board[3]} ")
+    print("---|---|---")
+    print(f" {board[4]} | {board[5]} | {board[6]} ")
+    print("---|---|---")
+    print(f" {board[7]} | {board[8]} | {board[9]} ")
+    print("-----------------\n")
+
+# ฟังก์ชันสำหรับตรวจสอบว่าผู้เล่นชนะหรือไม่
+def check_win(board, mark):
+    # เงื่อนไขการชนะทั้งหมด (แถว, คอลัมน์, แนวทแยง)
+    return ((board[1] == mark and board[2] == mark and board[3] == mark) or # แถวบน
+            (board[4] == mark and board[5] == mark and board[6] == mark) or # แถวกลาง
+            (board[7] == mark and board[8] == mark and board[9] == mark) or # แถวล่าง
+            (board[1] == mark and board[4] == mark and board[7] == mark) or # คอลัมน์ซ้าย
+            (board[2] == mark and board[5] == mark and board[8] == mark) or # คอลัมน์กลาง
+            (board[3] == mark and board[6] == mark and board[9] == mark) or # คอลัมน์ขวา
+            (board[1] == mark and board[5] == mark and board[9] == mark) or # แนวทแยงซ้ายบนไปขวาล่าง
+            (board[3] == mark and board[5] == mark and board[7] == mark))   # แนวทแยงขวาบนไปซ้ายล่าง
+
+# ฟังก์ชันสำหรับตรวจสอบว่ากระดานเต็มแล้วหรือไม่ (เสมอ)
+def check_tie(board):
+    for key in board:
+        if board[key] == ' ':
+            return False # ยังมีช่องว่างอยู่
+    return True # กระดานเต็มแล้ว
+
+# ฟังก์ชันหลักของเกม
+def game_ox():
+    # สร้างกระดานเริ่มต้น (ใช้ Dictionary เพื่อให้เข้าถึงง่ายด้วยหมายเลข 1-9)
+    # ค่าเริ่มต้นคือ ' ' (ช่องว่าง)
+    board = {1: ' ', 2: ' ', 3: ' ',
+             4: ' ', 5: ' ', 6: ' ',
+             7: ' ', 8: ' ', 9: ' '}
+
+    player = 'X' # ผู้เล่น 'X' เริ่มก่อน
+    game_on = True # สถานะเกม
+
+    print("--- 🎮 ยินดีต้อนรับสู่เกม OX 🎮 ---")
+    print("การเล่น: พิมพ์หมายเลข 1-9 เพื่อวางสัญลักษณ์ตามตำแหน่งดังนี้:")
+    draw_board({1: '1', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7', 8: '8', 9: '9'})
+
+    while game_on:
+        draw_board(board)
+        
+       
+        while True:
+            try:
+                move = int(input(f"ผู้เล่น {player} ตาเดิน: ใส่หมายเลขตำแหน่ง (1-9): "))
+                if 1 <= move <= 9:
+                    if board[move] == ' ':
+                        break # ออกจากลูปได้ ถ้าใส่ตัวเลข 1-9 และช่องยังว่าง
+                    else:
+                        print("ช่องนี้ถูกเลือกแล้ว! กรุณาเลือกช่องอื่น")
+                else:
+                    print("กรุณาใส่ตัวเลขระหว่าง 1 ถึง 9 เท่านั้น")
+            except ValueError:
+                print("อินพุตไม่ถูกต้อง! กรุณาใส่ตัวเลข")
+
+        # วางสัญลักษณ์
+        board[move] = player
+
+        # ตรวจสอบการชนะ
+        if check_win(board, player):
+            draw_board(board)
+            print(f"🎉 ผู้เล่น {player} ชนะแล้ว! ยินดีด้วย 🎉")
+            game_on = False
+            
+        # ตรวจสอบการเสมอ
+        elif check_tie(board):
+            draw_board(board)
+            print("เสมอ! กระดานเต็มแล้ว 🤝")
+            game_on = False
+
+        # สลับผู้เล่น ถ้าเกมยังไม่จบ
+        else:
+            player = 'O' if player == 'X' else 'X'
+
+# เริ่มเกม
+if __name__ == '__main__':
+    game_ox()
